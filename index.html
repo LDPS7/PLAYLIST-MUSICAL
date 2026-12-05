@@ -88,7 +88,6 @@ body{
   transition:background .4s var(--ease), color .4s var(--ease);
 }
 
-/* tema claro: branco de verdade, sem camadas por cima */
 html.theme-light,
 html.theme-light body,
 body.light{
@@ -107,11 +106,11 @@ body.light{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;}
   pointer-events:none;
   display:block;
   contain:strict;
+  background:#000;
 }
 body.light #bg-canvas{opacity:0 !important;visibility:hidden;}
 
 /* profundidade: halo de palco + vinheta */
-/* base: gradiente profundo de estúdio (fica atrás de tudo) */
 body::before{
   content:"";
   position:fixed;
@@ -127,7 +126,6 @@ body.light::before{
     radial-gradient(120% 90% at 50% -20%, #ffffff 0%, #fafbf6 55%, #f4f6ee 100%);
 }
 
-/* grão fino de filme — dá textura premium, não pesa (SVG inline) */
 body::after{
   content:"";
   position:fixed;
@@ -451,7 +449,6 @@ body.light .icon-btn{background:#fff;border-color:rgba(0,0,0,0.18);box-shadow:0 
   box-shadow:var(--shadow-lg), 0 0 0 1px rgba(232,255,60,0.16), 0 12px 34px rgba(0,0,0,0.45);
 }
 
-/* capa quadrada, como álbum de verdade */
 .cover{
   position:relative;
   aspect-ratio:1/1;
@@ -477,7 +474,6 @@ body.light .icon-btn{background:#fff;border-color:rgba(0,0,0,0.18);box-shadow:0 
   pointer-events:none;
 }
 
-/* selo da categoria no canto */
 .cover-badge{
   position:absolute;
   top:9px;
@@ -500,7 +496,6 @@ body.light .icon-btn{background:#fff;border-color:rgba(0,0,0,0.18);box-shadow:0 
   -webkit-backdrop-filter:blur(6px);
 }
 
-/* play decorativo */
 .cover-play{
   position:absolute;
   right:10px;
@@ -961,13 +956,9 @@ const ALBUNS = [
 {id:38,t:"➥ Pop Rock",a:"Pop Rock",cat:"poprock",link:"https://1024terabox.com/s/1KiVHfZD6iknbe0J1NAIM2Q",gif:"https://cdn.pixabay.com/animation/2025/08/11/15/27/15-27-17-207_512.gif"},
 ];
 
-// Capas: geradas em SVG por album (sem imagens em base64 = arquivo leve)
 const CAPAS_REAIS = {};
 const CAPAS_CREDITO = {};
 
-// ============================================================
-// ESTADO
-// ============================================================
 const ITEMS_PER_PAGE = 24;
 let currentCategory = 'all';
 let currentPage = 1;
@@ -988,9 +979,6 @@ function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-// ============================================================
-// FILTRO
-// ============================================================
 function getFiltered(){
   let list = currentCategory === 'all' ? ALBUNS : ALBUNS.filter(a => a.cat === currentCategory);
 
@@ -1005,31 +993,14 @@ function getFiltered(){
   return list;
 }
 
-// ============================================================
-// CARDS
-// ============================================================
-// ============================================================
-// CAPAS — "sleeve" de CD: fundo fotográfico + camada editorial
-// Cada capa parece um encarte real: textura, tipografia e código de catálogo.
-// ============================================================
-
-// 8 fotos de fundo abstratas (SVG puro: gradiente malhado + textura), cada uma com clima próprio
 const CAPA_BG = [
-  // 0 — estúdio escuro com luz lateral (verde)
   { a:'#04140c', b:'#0b2d1c', c:'#3cff9e', tint:'232,255,60' },
-  // 1 — clube magenta
   { a:'#18040f', b:'#3a0a24', c:'#ff4fa3', tint:'255,60,142' },
-  // 2 — azul elétrico noturno
   { a:'#04091a', b:'#0a1c3d', c:'#4fa8ff', tint:'60,160,255' },
-  // 3 — âmbar de palco
   { a:'#160f02', b:'#3a2708', c:'#ffc24f', tint:'255,200,80' },
-  // 4 — roxo profundo
   { a:'#0f0418', b:'#26083a', c:'#b46bff', tint:'180,100,255' },
-  // 5 — ciano frio
   { a:'#021414', b:'#06302e', c:'#3cffe0', tint:'60,255,220' },
-  // 6 — vermelho vinho
   { a:'#150404', b:'#330a0a', c:'#ff6b5a', tint:'255,110,90' },
-  // 7 — grafite com dourado
   { a:'#0c0c0c', b:'#1e1e1e', c:'#d9c27a', tint:'220,200,140' }
 ];
 
@@ -1042,23 +1013,17 @@ function hashStr(str){
   return h >>> 0;
 }
 
-// tipografia de encarte: 3 famílias de layout
-// 0 = capa de CD anos 90 (título grande no topo, faixa inferior)
-// 1 = coletânea moderna (bloco central, muito espaço)
-// 2 = vinil/jazz (título em serifa, alinhado à esquerda, filete)
 function svgCover(m){
   const titulo = cleanTitle(m.t);
   const seed = hashStr(titulo + '|' + m.a + '|' + m.cat);
-  // cor por categoria: cada familia tem identidade propria
   const catIdx = Math.max(0, CATS.findIndex(c => c.id === m.cat));
   const bg = CAPA_BG[catIdx % CAPA_BG.length];
   const layout = seed % 3;
   const cat = catName(m.cat).toUpperCase();
   const code = 'PM-' + String(100 + (seed % 900));
 
-  // mede a largura real aproximada de cada linha (Bricolage Grotesque bold ~0.57em por caractere)
   const CHAR_W = 0.57;
-  const MAX_W = 340;               // largura útil da capa, com margem
+  const MAX_W = 340;
   function fitFont(lines, maxW){
     let widest = 0;
     lines.forEach(l => { widest = Math.max(widest, l.length); });
@@ -1072,13 +1037,10 @@ function svgCover(m){
       else { line = (line + ' ' + w).trim(); }
     });
     if(line) out.push(line);
-    // no maximo 2 linhas: junta o resto na ultima
     if(out.length > 2) out = [out[0], out.slice(1).join(' ')];
-    // remove hifen solto no fim da linha e "de/da/do" pendurado
     out = out.map(l => l.replace(/[-–—]$/, '').replace(/\s+(de|da|do|e|of)$/i, '').trim());
     return out;
   }
-  // duas passadas: estima com 52, quebra, e recalcula o corpo para caber
   let lines = wrap(titulo.toUpperCase(), 52);
   let fs = fitFont(lines, MAX_W);
   lines = wrap(titulo.toUpperCase(), fs);
@@ -1096,91 +1058,65 @@ function svgCover(m){
   const svg = ''
     + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">'
     + '<defs>'
-    // fundo: base escura
     +   '<linearGradient id="base" x1="0" y1="0" x2="0.6" y2="1">'
     +     '<stop offset="0" stop-color="' + bg.a + '"/>'
     +     '<stop offset="1" stop-color="' + bg.b + '"/>'
     +   '</linearGradient>'
-    // luz principal
     +   '<radialGradient id="key" cx="0.72" cy="0.16" r="0.85">'
     +     '<stop offset="0" stop-color="' + bg.c + '" stop-opacity="0.55"/>'
     +     '<stop offset="0.5" stop-color="' + bg.c + '" stop-opacity="0.12"/>'
     +     '<stop offset="1" stop-color="' + bg.c + '" stop-opacity="0"/>'
     +   '</radialGradient>'
-    // segunda luz (contra-luz)
     +   '<radialGradient id="fill" cx="0.08" cy="0.92" r="0.7">'
     +     '<stop offset="0" stop-color="' + bg.c + '" stop-opacity="0.22"/>'
     +     '<stop offset="1" stop-color="' + bg.c + '" stop-opacity="0"/>'
     +   '</radialGradient>'
-    // vinheta
     +   '<radialGradient id="vig" cx="0.5" cy="0.45" r="0.78">'
     +     '<stop offset="0.45" stop-color="#000" stop-opacity="0"/>'
     +     '<stop offset="1" stop-color="#000" stop-opacity="0.62"/>'
     +   '</radialGradient>'
-    // textura de papel/vinil
     +   '<filter id="grain" x="0" y="0" width="100%" height="100%">'
     +     '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>'
     +     '<feColorMatrix type="saturate" values="0"/>'
     +     '<feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer>'
     +   '</filter>'
     + '</defs>'
-
-    // ---- fundo fotográfico abstrato ----
     + '<rect width="400" height="400" fill="url(#base)"/>'
     + '<rect width="400" height="400" fill="url(#key)"/>'
     + '<rect width="400" height="400" fill="url(#fill)"/>'
-
-    // formas de luz: varia por layout
     + (layout === 0
-        // feixes diagonais
         ? '<g opacity="0.5"><path d="M-40 300 L240 -40 L300 -40 L20 300Z" fill="' + bg.c + '" opacity="0.14"/>'
           + '<path d="M60 400 L340 40 L378 40 L98 400Z" fill="#ffffff" opacity="0.05"/></g>'
         : layout === 1
-        // grande círculo desfocado (spot)
         ? '<circle cx="290" cy="110" r="150" fill="' + bg.c + '" opacity="0.16"/>'
           + '<circle cx="290" cy="110" r="96" fill="' + bg.c + '" opacity="0.14"/>'
           + '<circle cx="290" cy="110" r="52" fill="#ffffff" opacity="0.07"/>'
-        // linhas horizontais de scanner
         : '<g opacity="0.35">'
           + '<rect x="0" y="86" width="400" height="2" fill="' + bg.c + '"/>'
           + '<rect x="0" y="96" width="300" height="1" fill="#fff" opacity="0.3"/>'
           + '<rect x="0" y="330" width="400" height="2" fill="' + bg.c + '"/></g>')
-
-    // textura fina sobre o fundo
     + '<rect width="400" height="400" filter="url(#grain)" opacity="0.16" style="mix-blend-mode:overlay"/>'
     + '<rect width="400" height="400" fill="url(#vig)"/>'
-
-    // ---- camada editorial ----
-    // selo da coleção (topo esquerdo)
     + '<text x="26" y="42" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" '
     +   'letter-spacing="2.6" fill="#ffffff" fill-opacity="0.72">PLAYLIST MUSICAL</text>'
     + '<rect x="26" y="50" width="52" height="1.5" fill="' + bg.c + '" opacity="0.9"/>'
-
-    // código de catálogo (topo direito)
     + '<text x="374" y="42" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" '
     +   'letter-spacing="1.4" fill="#ffffff" fill-opacity="0.5">' + code + '</text>'
-
-    // TÍTULO
     + '<text x="' + tx + '" y="' + startY + '" text-anchor="' + anchor + '" '
     +   'font-family="Bricolage Grotesque, Inter, sans-serif" font-size="' + fs + '" font-weight="700" '
     +   'letter-spacing="-1.8" fill="#ffffff" fill-opacity="0.97">' + titleTspans + '</text>'
-
-    // filete + categoria (parte inferior)
     + (layout === 0
         ? '<rect x="0" y="312" width="400" height="88" fill="#000" opacity="0.42"/>'
           + '<rect x="0" y="312" width="400" height="1" fill="' + bg.c + '" opacity="0.55"/>'
         : layout === 1
         ? '<rect x="26" y="316" width="70" height="2" fill="' + bg.c + '"/>'
         : '<rect x="42" y="312" width="316" height="1" fill="#ffffff" opacity="0.28"/>')
-
     + '<text x="' + (layout === 2 ? 42 : 26) + '" y="' + (layout === 0 ? 352 : 344) + '" '
     +   'font-family="Inter, sans-serif" font-size="12.5" font-weight="600" letter-spacing="2.4" '
     +   'fill="' + bg.c + '">' + esc(cat.slice(0, 20)) + '</text>'
-
     + '<text x="' + (layout === 2 ? 42 : 26) + '" y="' + (layout === 0 ? 372 : 364) + '" '
     +   'font-family="Inter, sans-serif" font-size="10" letter-spacing="1.1" '
     +   'fill="#ffffff" fill-opacity="0.55">' + esc(metaLine(m).slice(0, 34)) + '</text>'
-
     + '</svg>';
 
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -1190,12 +1126,10 @@ function esc(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 }
 
-// resolve a capa: real (disco existente) > encarte gerado
 function coverFor(m){
   return svgCover(m);
 }
 
-// linha de apoio: artista + nº de faixas/itens quando existe; nunca repete o título
 function metaLine(m){
   const titulo = cleanTitle(m.t).toLowerCase();
   const art = String(m.a || '').trim();
@@ -1231,7 +1165,6 @@ function albumHtml(m){
 
 function imgFallback(img){
   img.onerror = null;
-  // capa gerada a partir do id: gradiente em CSS, sem depender de rede
   const wrap = img.parentElement;
   img.remove();
   wrap.style.background = coverGradient(Math.floor(Math.random() * 360));
@@ -1250,9 +1183,6 @@ function coverGradient(seed){
   return 'linear-gradient(' + ((seed * 37) % 360) + 'deg,' + p[0] + ' 0%,' + p[1] + ' 100%)';
 }
 
-// ============================================================
-// RENDER
-// ============================================================
 function renderAlbums(){
   const grid = el('albumsGrid');
   const data = getFiltered();
@@ -1265,7 +1195,6 @@ function renderAlbums(){
   const start = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = data.slice(start, start + ITEMS_PER_PAGE);
 
-  // título e nota da seção
   const title = el('gridTitle');
   if(currentCategory === 'all'){
     title.innerHTML = searchTerm ? 'Resultados da <em>busca</em>' : 'Todo o <em>acervo</em>';
@@ -1334,9 +1263,6 @@ function changePage(p){
   window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
-// ============================================================
-// CATEGORIAS
-// ============================================================
 function renderCats(){
   const bar = el('catScroll');
   if(!bar) return;
@@ -1377,9 +1303,6 @@ function scrollCats(px){
   if(bar) bar.scrollBy({ left: px, behavior: 'smooth' });
 }
 
-// ============================================================
-// BUSCA
-// ============================================================
 let searchTimer = null;
 
 function onSearchInput(){
@@ -1408,9 +1331,6 @@ function showHome(){
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// ============================================================
-// MODAL
-// ============================================================
 let lastFocused = null;
 
 function openModal(id){
@@ -1448,9 +1368,6 @@ function closeModal(){
   if(lastFocused && lastFocused.focus) lastFocused.focus();
 }
 
-// ============================================================
-// TEMA
-// ============================================================
 function toggleTheme(){
   const light = document.body.classList.toggle('light');
   document.documentElement.classList.toggle('theme-light', light);
@@ -1472,213 +1389,110 @@ function syncThemeBtn(){
 }
 
 // ============================================================
-// FUNDO — "STAGE LIGHT": halos de palco, grão e feixe lento
-// Estética: estúdio/club premium. Sóbrio, sem poluição visual.
+// FUNDO — PARTÍCULAS CONECTADAS (AZUL & LARANJA) — OTIMIZADO MOBILE
 // ============================================================
 (function(){
   const canvas = document.getElementById('bg-canvas');
   if(!canvas) return;
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if(!ctx) return;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let W, H, particles = [], dpr = 1;
+  let running = true;
 
-  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COARSE  = window.matchMedia('(pointer: coarse)').matches;
-  const isMobile = COARSE || /Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(navigator.userAgent);
-  const weak = isMobile || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', () => { resize(); init(); });
+  window.addEventListener('orientationchange', () => { setTimeout(()=>{ resize(); init(); }, 300); });
 
-  const DPR_CAP   = isMobile ? 1.5 : 2;
-  const TARGET_FPS = isMobile ? 30 : 60;
-  const FRAME_MS  = 1000 / TARGET_FPS;
-  const MOUSE_R   = isMobile ? 0 : 180;
-
-  let W = 0, H = 0, DPR = 1;
-
-  // três halos: âmbar (palco), magenta (club), verde-água (marca)
-  const orbs = [
-    { x: 0.18, y: 0.16, r: 0.46, color: '232,255,60', alpha: 0.16, dx:  0.000030, dy:  0.000022, ph: 0.0 },
-    { x: 0.84, y: 0.30, r: 0.40, color: '255,60,142', alpha: 0.15, dx: -0.000026, dy:  0.000030, ph: 2.1 },
-    { x: 0.50, y: 0.86, r: 0.52, color: '60,255,184', alpha: 0.11, dx:  0.000018, dy: -0.000024, ph: 4.2 }
-  ];
-
-  // partículas de poeira (poucas, pequenas, lentas)
-  let dust = [];
-
-  function buildDust(){
-    dust = [];
-    const n = REDUCED ? 12 : (isMobile ? 22 : 42);
-    for(let i = 0; i < n; i++){
-      dust.push({
+  function init(){
+    particles = [];
+    const isMobile = W < 700;
+    const divisor = isMobile ? 14000 : 9000;
+    const count = Math.min(Math.floor(W * H / divisor), isMobile ? 60 : 120);
+    for(let i = 0; i < count; i++){
+      particles.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: Math.random() * 1.1 + 0.35,
-        vy: -(0.05 + Math.random() * 0.13),
-        vx: (Math.random() - 0.5) * 0.06,
-        a: Math.random() * 0.30 + 0.08,
-        tw: Math.random() * Math.PI * 2,
-        sp: 0.006 + Math.random() * 0.014
+        r: Math.random() * 2.2 + 0.8,
+        vx: (Math.random() - .5) * .25,
+        vy: (Math.random() - .5) * .25,
+        a: Math.random(),
+        da: Math.random() * .006 + .002,
+        blue: Math.random() > 0.5
       });
     }
   }
 
-  function resize(){
-    DPR = Math.min(window.devicePixelRatio || 1, DPR_CAP);
-    W = Math.max(window.innerWidth, 320);
-    H = Math.max(window.innerHeight, 320);
-    canvas.width  = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    buildDust();
-  }
+  const LINK_DIST = 150;
 
-  resize();
+  function draw(){
+    if(!running) return;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
 
-  let mx = -9999, my = -9999, mouseActive = false;
+    const len = particles.length;
+    for(let i = 0; i < len; i++){
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.a += p.da;
+      if(p.a > 1 || p.a < 0) p.da *= -1;
+      if(p.x < 0) p.x = W; if(p.x > W) p.x = 0;
+      if(p.y < 0) p.y = H; if(p.y > H) p.y = 0;
 
-  if(!isMobile && !REDUCED){
-    window.addEventListener('mousemove', (e) => {
-      mx = e.clientX; my = e.clientY; mouseActive = true;
-    }, { passive: true });
-    window.addEventListener('mouseleave', () => {
-      mouseActive = false; mx = my = -9999;
-    }, { passive: true });
-  }
-
-  let last = 0, rafId = null, t = 0;
-
-  // feixe de luz: cruza a tela devagar, uma vez a cada ~14s
-  let beam = 0;
-  const BEAM_CYCLE = 14;
-  const BEAM_DUR   = 2.6;
-
-  function frame(now){
-    rafId = requestAnimationFrame(frame);
-    if(document.hidden) return;
-    if(now - last < FRAME_MS) return;
-    const dt = Math.min(now - last, 100) / 1000;
-    last = now;
-    t += dt;
-
-    if(document.body.classList.contains('light')) return;
-
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
-
-    // ---- halos de palco ----
-    for(let i = 0; i < orbs.length; i++){
-      const o = orbs[i];
-
-      // deriva lentíssima
-      o.ph += 0.12 * dt;
-      const cx = (o.x + Math.sin(t * 0.00006 + o.ph) * 0.035) * W;
-      const cy = (o.y + Math.cos(t * 0.00005 + o.ph) * 0.030) * H;
-      const radius = o.r * Math.max(W, H) * (0.94 + 0.06 * Math.sin(o.ph * 0.8));
-
-      // reação sutil ao cursor
-      let ox = 0, oy = 0;
-      if(mouseActive && MOUSE_R){
-        const dx = mx - cx, dy = my - cy;
-        const d = Math.hypot(dx, dy);
-        if(d < MOUSE_R * 2.4){
-          const f = (1 - d / (MOUSE_R * 2.4)) * 18;
-          ox = (dx / (d || 1)) * f;
-          oy = (dy / (d || 1)) * f;
+      for(let j = i + 1; j < len; j++){
+        const q = particles[j];
+        const dx = p.x - q.x, dy = p.y - q.y;
+        const d2 = dx * dx + dy * dy;
+        if(d2 < LINK_DIST * LINK_DIST){
+          const dist = Math.sqrt(d2);
+          const alpha = (1 - dist / LINK_DIST) * 0.35;
+          let color;
+          if(p.blue && q.blue) color = '0,240,255';
+          else if(!p.blue && !q.blue) color = '255,94,0';
+          else color = '120,167,255';
+          ctx.strokeStyle = 'rgba(' + color + ',' + alpha + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
         }
       }
-
-      const g = ctx.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, radius);
-      g.addColorStop(0,    'rgba(' + o.color + ',' + o.alpha + ')');
-      g.addColorStop(0.45, 'rgba(' + o.color + ',' + (o.alpha * 0.42) + ')');
-      g.addColorStop(1,    'rgba(' + o.color + ',0)');
-
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(cx + ox, cy + oy, radius, 0, 6.283);
-      ctx.fill();
     }
 
-    // ---- poeira de palco ----
-    for(let i = 0; i < dust.length; i++){
-      const d = dust[i];
-      d.x += d.vx;
-      d.y += d.vy;
-      d.tw += d.sp;
-
-      if(d.y < -10){ d.y = H + 10; d.x = Math.random() * W; }
-      if(d.x < -10) d.x = W + 10;
-      if(d.x > W + 10) d.x = -10;
-
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = d.a * (0.45 + 0.55 * Math.sin(d.tw));
-      ctx.fillStyle = '#fff8d0';
+    for(let i = 0; i < len; i++){
+      const p = particles[i];
       ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, 6.283);
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.blue
+        ? 'rgba(0,240,255,' + (p.a * 0.9) + ')'
+        : 'rgba(255,94,0,' + (p.a * 0.9) + ')';
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = p.blue ? 'rgba(0,240,255,0.8)' : 'rgba(255,94,0,0.8)';
       ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // ---- feixe de luz diagonal ----
-    beam += dt;
-    if(beam > BEAM_CYCLE + BEAM_DUR) beam = 0;
-
-    if(beam <= BEAM_DUR){
-      const prog = beam / BEAM_DUR;
-      const fade = Math.sin(prog * Math.PI);
-      const x = -W * 0.30 + prog * (W * 1.6);
-      const w = Math.max(W * 0.16, 120);
-      const peak = 0.075 * fade;
-
-      const lg = ctx.createLinearGradient(x - w, 0, x + w, H * 0.5);
-      lg.addColorStop(0,    'rgba(232,255,60,0)');
-      lg.addColorStop(0.48, 'rgba(232,255,60,' + (peak * 0.55).toFixed(4) + ')');
-      lg.addColorStop(0.5,  'rgba(255,255,255,' + peak.toFixed(4) + ')');
-      lg.addColorStop(0.52, 'rgba(232,255,60,' + (peak * 0.55).toFixed(4) + ')');
-      lg.addColorStop(1,    'rgba(232,255,60,0)');
-
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = lg;
-      ctx.beginPath();
-      ctx.moveTo(x - w, -H * 0.1);
-      ctx.lineTo(x + w, -H * 0.1);
-      ctx.lineTo(x + w + H * 0.35, H * 1.1);
-      ctx.lineTo(x - w + H * 0.35, H * 1.1);
-      ctx.closePath();
-      ctx.fill();
+      ctx.shadowBlur = 0;
     }
 
-    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(draw);
   }
-
-  function start(){
-    if(rafId !== null) return;
-    last = 0;
-    rafId = requestAnimationFrame(frame);
-  }
-  function stop(){
-    if(rafId === null) return;
-    cancelAnimationFrame(rafId);
-    rafId = null;
-  }
-
-  start();
 
   document.addEventListener('visibilitychange', () => {
-    if(document.hidden) stop(); else start();
+    if(document.hidden){ running = false; }
+    else if(!running){ running = true; draw(); }
   });
 
-  let rz = null;
-  const scheduleResize = () => {
-    clearTimeout(rz);
-    rz = setTimeout(resize, 180);
-  };
-  window.addEventListener('resize', scheduleResize, { passive: true });
-  window.addEventListener('orientationchange', scheduleResize, { passive: true });
+  resize();
+  init();
+  draw();
 })();
 
-// ============================================================
-// INICIALIZAÇÃO
-// ============================================================
 (function init(){
-  // tema salvo
   try{
     if(localStorage.getItem('play-theme') === 'light'){
       document.body.classList.add('light');
@@ -1687,7 +1501,6 @@ function syncThemeBtn(){
   }catch(e){}
   syncThemeBtn();
 
-  // estatísticas
   el('countAlbuns').textContent = ALBUNS.length;
   el('countCats').textContent = CATS.filter(c => ALBUNS.some(a => a.cat === c.id)).length;
   el('countLinks').textContent = ALBUNS.filter(a => a.link).length;
@@ -1695,7 +1508,6 @@ function syncThemeBtn(){
   renderCats();
   renderAlbums();
 
-  // limpar busca
   const cs = el('clearSearch');
   if(cs) cs.addEventListener('click', () => {
     el('searchInput').value = '';
@@ -1706,7 +1518,6 @@ function syncThemeBtn(){
     el('searchInput').focus();
   });
 
-  // header com borda ao rolar
   const header = el('siteHeader');
   let ticking = false;
   window.addEventListener('scroll', () => {
@@ -1718,7 +1529,6 @@ function syncThemeBtn(){
     });
   }, { passive: true });
 
-  // atalhos
   document.addEventListener('keydown', (e) => {
     if(e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)){
       e.preventDefault();
@@ -1731,9 +1541,6 @@ function syncThemeBtn(){
   });
 })();
 
-// ============================================================
-// MANIFEST PWA
-// ============================================================
 (function(){
   var manifest = {
     name:"PLAYLIST MUSICAL - Acervo de Músicas",
@@ -1756,4 +1563,4 @@ function syncThemeBtn(){
 })();
 </script>
 </body>
-</html>
+   </html>
